@@ -6,17 +6,34 @@ services:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./nginx/certs:/etc/nginx/certs:ro
     depends_on: [api, frontend]
+    networks: [dmz]
     restart: unless-stopped
 
   frontend:
     build: ./frontend
+    networks: [dmz]
     restart: unless-stopped
 
   api:
     build: ./api
     env_file: .env
     expose: ["8000"]
-    depends_on: [db]
+    depends_on: [firewall, db]
+    networks:
+      dmz:
+        ipv4_address: 10.0.1.10
+    restart: unless-stopped
+
+  firewall:
+    build: ./firewall
+    cap_add: [NET_ADMIN]
+    sysctls:
+      net.ipv4.ip_forward: 1
+    networks:
+      dmz:
+        ipv4_address: 10.0.1.2
+      landb:
+        ipv4_address: 10.0.2.2
     restart: unless-stopped
 
   db:
@@ -28,7 +45,21 @@ services:
     volumes:
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - pgdata:/var/lib/postgresql/data
+    networks:
+      landb:
+        ipv4_address: 10.0.2.10
     restart: unless-stopped
+
+networks:
+  dmz:
+    ipam:
+      config:
+        - subnet: 10.0.1.0/24
+  landb:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.2.0/24
 
 volumes:
   pgdata:
