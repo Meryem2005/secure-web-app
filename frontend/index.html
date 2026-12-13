@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Application sécurisée</title>
+  <style>
+    body{font-family:sans-serif;max-width:420px;margin:60px auto}
+    input,button{display:block;width:100%;margin:8px 0;padding:10px}
+    pre{background:#f3f3f3;padding:10px}
+  </style>
+</head>
+<body>
+  <h2>Application web sécurisée</h2>
+  <input id="u" placeholder="Utilisateur">
+  <input id="p" type="password" placeholder="Mot de passe">
+  <button onclick="act('register')">Créer un compte</button>
+  <button onclick="login()">Se connecter</button>
+  <button onclick="call('/api/me')">Mon profil</button>
+  <button onclick="call('/api/admin')">Zone admin</button>
+  <pre id="out"></pre>
+  <script>
+    let token = "";
+    const out = m => document.getElementById("out").textContent = JSON.stringify(m, null, 2);
+    const body = () => JSON.stringify({username:u.value, password:p.value});
+    async function act(path){
+      const r = await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:body()});
+      out(await r.json());
+    }
+    async function login(){
+      const r = await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:body()});
+      const d = await r.json(); token = d.access_token || ""; out(d);
+    }
+    async function call(path){
+      const r = await fetch(path,{headers:{Authorization:"Bearer "+token}});
+      out({status:r.status, ...(await r.json())});
+    }
+  </script>
+</body>
+</html>
