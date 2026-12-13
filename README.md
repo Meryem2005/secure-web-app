@@ -41,7 +41,7 @@ Internet --443--> [nginx -> frontend / api]   DMZ 10.0.1.0/24
 ## Installation
 
 ```bash
-git clone https://github.com/[utilisateur]/[depot].git
+git clone https://github.com/Meryem2005/secure-web-app.git
 cd [depot]
 ```
 
